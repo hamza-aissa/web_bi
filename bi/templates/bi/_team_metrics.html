@@ -1,0 +1,6 @@
+<dl class="metrics">
+  <div><dt>AUC (test)</dt><dd>{{ metrics.roc_auc|floatformat:3 }}</dd></div>
+  <div><dt>Accuracy</dt><dd>{% widthratio metrics.accuracy 1 100 %} %</dd></div>
+  <div><dt>Graves détectées (rappel)</dt><dd>{% widthratio metrics.recall 1 100 %} %</dd></div>
+  <div><dt>Précision des alertes</dt><dd>{% widthratio metrics.precision 1 100 %} %</dd></div>
+</dl>

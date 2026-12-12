@@ -1,0 +1,28 @@
+{% extends "bi/base.html" %}
+{% block title %}Configuration{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="kicker">Configuration</p>
+  <h1>Relier le rapport Power BI</h1>
+  {% if url_rejected %}
+    <p class="notice">Le lien actuel de POWERBI_EMBED_URL n'est pas un lien d'intégration Power BI valide
+      (il doit commencer par https://app.powerbi.com/view ou https://app.powerbi.com/reportEmbed).</p>
+  {% endif %}
+</section>
+
+<ol class="howto">
+  <li>Ouvrir <code>{{ pbip_path }}</code> dans Power BI Desktop et cliquer sur <strong>Accueil › Publier</strong>
+      (connexion avec votre compte Microsoft professionnel ou scolaire), puis choisir un espace de travail.</li>
+  <li>Le rapport lit SQL Server en local : dans le service Power BI, configurer une <strong>passerelle de données</strong>
+      (On-premises data gateway) pour <code>localhost / project_road_safety</code> afin que l'actualisation fonctionne.</li>
+  <li>Dans le service, ouvrir le rapport puis <strong>Fichier › Incorporer le rapport</strong> :
+    <ul>
+      <li><strong>Site web ou portail</strong> : lien sécurisé, les visiteurs se connectent avec leur compte (recommandé) ;</li>
+      <li><strong>Publier sur le web</strong> : lien public sans connexion (les données deviennent publiques).</li>
+    </ul>
+  </li>
+  <li>Copier le lien (l'adresse <code>src</code> de l'iframe) dans le fichier <code>web_bi/.env</code> :
+      <pre>POWERBI_EMBED_URL=https://app.powerbi.com/reportEmbed?reportId=...&amp;autoAuth=true&amp;ctid=...</pre>
+      puis redémarrer <code>python manage.py runserver</code>.</li>
+</ol>
+{% endblock %}

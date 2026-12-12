@@ -1,0 +1,77 @@
+{% extends "bi/base.html" %}
+{% block title %}Axe 6 · Score de gravité{% endblock %}
+{% block main_class %}content wide{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="kicker">Axe 6 · Machine Learning · Gradient boosting</p>
+  <h1>Profil du conducteur et gravité de la collision</h1>
+  <p class="lead">Décrivez le conducteur, son véhicule et le contexte : le modèle de l'Axe 6 donne un score de gravité
+     entre 0 et 1 et classe la collision « grave » au-dessus du seuil de 0,45.</p>
+</section>
+
+{% if unavailable %}
+  <p class="notice">Le modèle de l'Axe 6 n'est pas disponible. Lancez <code>python tools/import_team_results.py</code>
+     (il copie <code>outputs_axe6/modele_gravite.joblib</code>) et vérifiez que scikit-learn est installé.</p>
+{% else %}
+<div class="ml-layout">
+  <form method="post" class="ml-form" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="notice">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    {% for title, fields in form.groups %}
+      <fieldset>
+        <legend>{{ title }}</legend>
+        <div class="fields">
+          {% for field in fields %}
+            <label class="field{% if field.errors %} has-error{% endif %}">
+              <span>{{ field.label }}</span>
+              {{ field }}
+              {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+              {% for e in field.errors %}<small class="error">{{ e }}</small>{% endfor %}
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+    {% endfor %}
+    <div class="actions">
+      <button type="submit">Calculer le score</button>
+      <a href="{% url 'bi:axis_prediction' axis.slug %}">Réinitialiser</a>
+    </div>
+  </form>
+
+  <aside class="ml-side">
+    {% if result %}
+      <section class="result {% if result.grave %}alert{% else %}calm{% endif %}" aria-live="polite">
+        <p class="kicker">{% if result.grave %}Classée GRAVE{% else %}Classée LÉGÈRE{% endif %}</p>
+        <p class="proba">{{ result.score|stringformat:".2f" }}</p>
+        <p class="proba-label">score de gravité (0 à 1)</p>
+        <div class="gauge" role="img" aria-label="Score {{ result.score|stringformat:'.2f' }}, seuil {{ result.threshold|stringformat:'.2f' }}">
+          <div class="gauge-fill" style="width: {% widthratio result.score 1 100 %}%"></div>
+          <div class="gauge-mark thr" style="left: {% widthratio result.threshold 1 100 %}%" title="Seuil"></div>
+        </div>
+        <p class="legend"><span class="dot thr"></span>seuil {{ result.threshold|stringformat:".2f" }}</p>
+      </section>
+    {% endif %}
+    <section class="panel">
+      <h2>Comment lire le score</h2>
+      <p>Le modèle a été entraîné en <strong>pondérant les classes</strong> : le score sert à <strong>comparer</strong>
+         des collisions entre elles, ce n'est pas une probabilité. En réalité, 23,6 % des collisions
+         du jeu de test sont graves.</p>
+      <p>Au seuil de 0,45, le modèle détecte 75,5 % des collisions graves ; une collision classée grave l'est
+         réellement dans 30 % des cas.</p>
+    </section>
+    <section class="panel">
+      <h2>À propos du modèle</h2>
+      <dl class="metrics">
+        <div><dt>ROC-AUC (test)</dt><dd>0,667</dd></div>
+        <div><dt>PR-AUC (réf. 0,236)</dt><dd>0,387</dd></div>
+        <div><dt>Graves détectées</dt><dd>75,5 %</dd></div>
+        <div><dt>Précision des alertes</dt><dd>30,4 %</dd></div>
+      </dl>
+      <p class="muted small">HistGradientBoostingClassifier dans un pipeline scikit-learn (imputation, standardisation,
+         one-hot), 20 variables. Le profil du conducteur vient du clustering K-means de l'Axe 6.
+         <a href="{% url 'bi:axis' axis.slug %}">Voir les résultats de l'axe</a>.</p>
+    </section>
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,6 @@
+Django>=5.2
+# ML prediction page and training (ml/train_model.py)
+xgboost>=2.0
+numpy>=1.26
+pandas>=2.0
+scikit-learn>=1.4

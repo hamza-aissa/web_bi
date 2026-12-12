@@ -1,0 +1,39 @@
+{% extends "bi/base.html" %}
+{% block title %}Axe 7 · Prédiction{% endblock %}
+{% block main_class %}content wide{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="kicker">Axe 7 · Machine Learning · XGBoost</p>
+  <h1>Cette victime vulnérable risque-t-elle une blessure grave ?</h1>
+  <p class="lead">Piéton, cycliste, motard ou usager de trottinette : décrivez la victime, le véhicule impliqué et la route.
+     Le modèle de l'Axe 7 estime si la blessure sera grave ou mortelle.</p>
+</section>
+{% if unavailable %}
+  <p class="notice">Le modèle de l'Axe 7 n'est pas disponible. Lancez <code>python ml/train_team_models.py axe7</code>.</p>
+{% else %}
+<div class="ml-layout">
+  {% include "bi/_ml_form.html" %}
+  <aside class="ml-side">
+    {% if result %}
+      {% include "bi/_score_result.html" with grave_label="Blessure probablement GRAVE ou mortelle" light_label="Blessure probablement LÉGÈRE" %}
+    {% endif %}
+    <section class="panel">
+      <h2>Comment lire le score</h2>
+      <p>Le modèle a été entraîné sur un train <strong>équilibré</strong> (undersampling) : au-dessus de 0,5, la victime
+         ressemble plus aux victimes graves. En réalité, {% widthratio metrics.base_rate_real 1 100 %} % des victimes
+         vulnérables sont gravement blessées ou tuées.</p>
+      <p>Les scénarios les plus à risque du notebook : motard sur route à 50 mph ou plus, piéton âgé hors passage,
+         motard seul, nuit sans éclairage.</p>
+    </section>
+    <section class="panel">
+      <h2>À propos du modèle</h2>
+      {% include "bi/_team_metrics.html" %}
+      <p class="muted small">XGBoost (400 arbres, profondeur 4) sur 16 variables de l'Axe 7, séparation train / test par
+         accident, test sur {{ metrics.n_test }} victimes. Réentraîné pour le site d'après le notebook de l'Axe 7
+         (<code>ml/train_team_models.py</code>), avec moins de variables que le modèle du notebook (AUC 0,677).
+         <a href="{% url 'bi:axis' axis.slug %}">Voir les résultats de l'axe</a>.</p>
+    </section>
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "bi/base.html" %}
+{% block title %}Axe {{ axis.number }} · Power BI{% endblock %}
+{% block main_class %}report{% endblock %}
+{% block content %}
+<div class="report-bar">
+  <h1><span class="num">Axe {{ axis.number }}</span>{{ axis.report_title }}</h1>
+  <div class="report-nav">
+    <a href="{% url 'bi:axis' axis.slug %}">← Résultats de l'axe</a>
+    {% if service_url %}<a class="button" href="{{ service_url }}" target="_blank" rel="noopener">Ouvrir dans Power BI ↗</a>{% endif %}
+  </div>
+</div>
+{% if axis.report_pages %}
+<nav class="report-tabs" aria-label="Pages du rapport">
+  {% for name, title in axis.report_pages %}
+    <a href="{% url 'bi:axis_report_page' axis.slug name %}" class="{% if current == name %}active{% endif %}"><span class="num">{{ forloop.counter }}</span>{{ title }}</a>
+  {% endfor %}
+</nav>
+{% endif %}
+<div class="frame">
+  <iframe title="Rapport Power BI : {{ axis.report_title }}" src="{{ iframe_src }}" allowfullscreen loading="lazy"></iframe>
+</div>
+{% include "bi/_signin_help.html" %}
+{% endblock %}

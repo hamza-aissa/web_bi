@@ -1,0 +1,10 @@
+<section class="result {% if result.grave %}alert{% else %}calm{% endif %}" aria-live="polite">
+  <p class="kicker">{% if result.grave %}{{ grave_label }}{% else %}{{ light_label }}{% endif %}</p>
+  <p class="proba">{{ result.score|stringformat:".2f" }}</p>
+  <p class="proba-label">score de gravité (0 à 1)</p>
+  <div class="gauge" role="img" aria-label="Score {{ result.score|stringformat:'.2f' }}, seuil {{ result.threshold|stringformat:'.2f' }}">
+    <div class="gauge-fill" style="width: {% widthratio result.score 1 100 %}%"></div>
+    <div class="gauge-mark thr" style="left: {% widthratio result.threshold 1 100 %}%" title="Seuil"></div>
+  </div>
+  <p class="legend"><span class="dot thr"></span>seuil {{ result.threshold|stringformat:".2f" }}</p>
+</section>

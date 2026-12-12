@@ -1,0 +1,43 @@
+{% extends "bi/base.html" %}
+{% block title %}Axe {{ axis.number }} · {{ axis.title }}{% endblock %}
+{% block main_class %}content wide{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="kicker">Axe {{ axis.number }}</p>
+  <h1>{{ axis.title }}</h1>
+  <p class="lead">{{ axis.question }}</p>
+</section>
+
+<div class="axis-intro">
+  <section class="panel">
+    <h2>Objectifs opérationnels</h2>
+    <ol class="objectives">{% for o in axis.objectifs %}<li>{{ o }}</li>{% endfor %}</ol>
+    <p class="muted small">Méthodes : {{ axis.methods }}</p>
+  </section>
+  <section class="panel actions-panel">
+    <h2>Explorer</h2>
+    <a class="button big" href="{% url 'bi:axis_step' axis.slug 1 %}">Résultats ({{ axis.sections|length }} étapes)</a>
+    {% if axis_has_report %}
+      <a class="button big" href="{% url 'bi:axis_report' axis.slug %}">Rapport Power BI : {{ axis.report_title }}</a>
+    {% elif axis.report_setting %}
+      <p class="muted small">Rapport Power BI non relié : renseignez {{ axis.report_setting }} dans le fichier .env.</p>
+    {% endif %}
+    <a class="button big red" href="{% url 'bi:axis_prediction' axis.slug %}">Prédiction (ML)</a>
+    <p class="muted small">Source : {{ axis.source }}</p>
+  </section>
+</div>
+
+  <div class="kpis">
+    {% for value, label in axis.kpis %}<div><strong>{{ value }}</strong><span>{{ label }}</span></div>{% endfor %}
+  </div>
+  <h2 class="section-title">Les résultats en {{ axis.sections|length }} étapes</h2>
+  <ol class="steps">
+    {% for s in axis.sections %}
+      <li><a href="{% url 'bi:axis_step' axis.slug forloop.counter %}"><span class="num">{{ forloop.counter }}</span><span class="step-title">{{ s.short }}</span></a></li>
+    {% endfor %}
+    {% if axis_has_report %}
+      <li><a href="{% url 'bi:axis_report' axis.slug %}"><span class="num">BI</span><span class="step-title">Rapport Power BI</span></a></li>
+    {% endif %}
+    <li><a class="step-ml" href="{% url 'bi:axis_prediction' axis.slug %}"><span class="num">ML</span><span class="step-title">Prédiction</span></a></li>
+  </ol>
+{% endblock %}

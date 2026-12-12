@@ -1,0 +1,33 @@
+{% extends "bi/base.html" %}
+{% block title %}Accueil{% endblock %}
+{% block main_class %}content wide{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="kicker">Objectif global</p>
+  <h1>−15 % de collisions graves et mortelles d'ici fin 2028</h1>
+  <p class="lead">{{ objective }}</p>
+  <div class="goal-strip">
+    <div><strong>100 927</strong><span>collisions en 2024</span></div>
+    <div><strong>24,8 %</strong><span>graves ou mortelles</span></div>
+    <div><strong>1 502</strong><span>collisions mortelles</span></div>
+    <div><strong>≥ 80 %</strong><span>rappel visé sur les mortelles</span></div>
+  </div>
+</section>
+
+<h2 class="section-title">Les axes du projet</h2>
+<div class="axis-grid">
+  {% for a, has_report in cards %}
+    <a class="axis-card" href="{% url 'bi:axis' a.slug %}">
+      <span class="axis-num">Axe {{ a.number }}</span>
+      <span class="axis-title">{{ a.title }}</span>
+      <span class="axis-question">{{ a.question }}</span>
+      <span class="tags">
+        {% for t in a.tags %}<span class="tag{% if t == 'Power BI' and not has_report %} off{% endif %}">{{ t }}</span>{% endfor %}
+      </span>
+    </a>
+  {% endfor %}
+</div>
+{% if not configured %}
+  <p class="notice">Le rapport Power BI de l'Axe 1 n'est pas encore relié. <a href="{% url 'bi:setup' %}">Configurer le lien Power BI</a></p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,606 @@
+{
+  "trained_on": "2026-12-09",
+  "source": "mart_ml_collision.csv",
+  "n_collisions": 100924,
+  "base_rate_grave": 0.2484,
+  "base_rate_fatal": 0.0149,
+  "features": [
+    {
+      "name": "speed_limit",
+      "label": "Limitation de vitesse (mph)",
+      "group": "Route"
+    },
+    {
+      "name": "urban_rural_code",
+      "label": "Zone urbaine / rurale",
+      "group": "Route"
+    },
+    {
+      "name": "road_type_code",
+      "label": "Type de route",
+      "group": "Route"
+    },
+    {
+      "name": "junction_detail_code",
+      "label": "Type d'intersection",
+      "group": "Route"
+    },
+    {
+      "name": "first_road_class_code",
+      "label": "Classe de route",
+      "group": "Route"
+    },
+    {
+      "name": "light_conditions_code",
+      "label": "Luminosité",
+      "group": "Moment & météo"
+    },
+    {
+      "name": "weather_conditions_code",
+      "label": "Météo",
+      "group": "Moment & météo"
+    },
+    {
+      "name": "road_surface_conditions_code",
+      "label": "État de la chaussée",
+      "group": "Moment & météo"
+    },
+    {
+      "name": "est_nuit",
+      "label": "Nuit (22 h - 5 h)",
+      "group": "Moment & météo"
+    },
+    {
+      "name": "est_heure_pointe",
+      "label": "Heure de pointe",
+      "group": "Moment & météo"
+    },
+    {
+      "name": "est_weekend",
+      "label": "Week-end",
+      "group": "Moment & météo"
+    },
+    {
+      "name": "mois",
+      "label": "Mois",
+      "group": "Moment & météo"
+    },
+    {
+      "name": "jour_semaine",
+      "label": "Jour de la semaine",
+      "group": "Moment & météo"
+    },
+    {
+      "name": "heure_key",
+      "label": "Heure",
+      "group": "Moment & météo"
+    },
+    {
+      "name": "number_of_vehicles",
+      "label": "Nombre de véhicules",
+      "group": "Véhicules"
+    },
+    {
+      "name": "nb_motos",
+      "label": "Motos impliquées",
+      "group": "Véhicules"
+    },
+    {
+      "name": "nb_velos",
+      "label": "Vélos impliqués",
+      "group": "Véhicules"
+    },
+    {
+      "name": "nb_poids_lourds",
+      "label": "Poids lourds impliqués",
+      "group": "Véhicules"
+    },
+    {
+      "name": "nb_bus",
+      "label": "Bus / cars impliqués",
+      "group": "Véhicules"
+    },
+    {
+      "name": "nb_voitures",
+      "label": "Voitures impliquées",
+      "group": "Véhicules"
+    },
+    {
+      "name": "age_vehicule_moyen",
+      "label": "Âge moyen des véhicules",
+      "group": "Véhicules"
+    },
+    {
+      "name": "nb_jeunes_conducteurs",
+      "label": "Jeunes conducteurs",
+      "group": "Conducteurs"
+    },
+    {
+      "name": "nb_conducteurs_seniors",
+      "label": "Conducteurs seniors (70+)",
+      "group": "Conducteurs"
+    },
+    {
+      "name": "age_conducteur_min",
+      "label": "Âge du plus jeune conducteur",
+      "group": "Conducteurs"
+    },
+    {
+      "name": "age_conducteur_max",
+      "label": "Âge du plus âgé conducteur",
+      "group": "Conducteurs"
+    },
+    {
+      "name": "nb_pietons",
+      "label": "Piétons impliqués",
+      "group": "Usagers vulnérables"
+    },
+    {
+      "name": "nb_enfants_victimes",
+      "label": "Enfants victimes",
+      "group": "Usagers vulnérables"
+    },
+    {
+      "name": "nb_seniors_victimes",
+      "label": "Seniors victimes (70+)",
+      "group": "Usagers vulnérables"
+    },
+    {
+      "name": "age_victime_moyen",
+      "label": "Âge moyen des victimes",
+      "group": "Usagers vulnérables"
+    }
+  ],
+  "choices": {
+    "urban_rural_code": [
+      [
+        1,
+        "Urbaine"
+      ],
+      [
+        2,
+        "Rurale"
+      ]
+    ],
+    "road_type_code": [
+      [
+        6,
+        "Route à chaussée unique"
+      ],
+      [
+        3,
+        "Route à chaussées séparées (2x2)"
+      ],
+      [
+        1,
+        "Rond-point"
+      ],
+      [
+        2,
+        "Rue à sens unique"
+      ],
+      [
+        7,
+        "Bretelle"
+      ]
+    ],
+    "junction_detail_code": [
+      [
+        0,
+        "Hors intersection (> 20 m)"
+      ],
+      [
+        13,
+        "Intersection en T"
+      ],
+      [
+        16,
+        "Carrefour (4 branches)"
+      ],
+      [
+        17,
+        "Carrefour à plus de 4 branches"
+      ],
+      [
+        18,
+        "Sortie de propriété privée"
+      ],
+      [
+        19,
+        "Autre intersection"
+      ]
+    ],
+    "first_road_class_code": [
+      [
+        1,
+        "Autoroute"
+      ],
+      [
+        2,
+        "A(M)"
+      ],
+      [
+        3,
+        "Route A"
+      ],
+      [
+        4,
+        "Route B"
+      ],
+      [
+        5,
+        "Route C"
+      ],
+      [
+        6,
+        "Non classée"
+      ]
+    ],
+    "light_conditions_code": [
+      [
+        1,
+        "Jour"
+      ],
+      [
+        4,
+        "Nuit, éclairage allumé"
+      ],
+      [
+        5,
+        "Nuit, éclairage éteint"
+      ],
+      [
+        6,
+        "Nuit, sans éclairage"
+      ],
+      [
+        7,
+        "Nuit, éclairage inconnu"
+      ]
+    ],
+    "weather_conditions_code": [
+      [
+        1,
+        "Beau temps, sans vent fort"
+      ],
+      [
+        2,
+        "Pluie, sans vent fort"
+      ],
+      [
+        3,
+        "Neige, sans vent fort"
+      ],
+      [
+        4,
+        "Beau temps, vent fort"
+      ],
+      [
+        5,
+        "Pluie, vent fort"
+      ],
+      [
+        6,
+        "Neige, vent fort"
+      ],
+      [
+        7,
+        "Brouillard"
+      ],
+      [
+        8,
+        "Autre"
+      ]
+    ],
+    "road_surface_conditions_code": [
+      [
+        1,
+        "Sèche"
+      ],
+      [
+        2,
+        "Mouillée"
+      ],
+      [
+        3,
+        "Neige"
+      ],
+      [
+        4,
+        "Gel / verglas"
+      ],
+      [
+        5,
+        "Inondée (> 3 cm)"
+      ],
+      [
+        6,
+        "Huile / gazole"
+      ],
+      [
+        7,
+        "Boue"
+      ]
+    ],
+    "jour_semaine": [
+      [
+        1,
+        "Lundi"
+      ],
+      [
+        2,
+        "Mardi"
+      ],
+      [
+        3,
+        "Mercredi"
+      ],
+      [
+        4,
+        "Jeudi"
+      ],
+      [
+        5,
+        "Vendredi"
+      ],
+      [
+        6,
+        "Samedi"
+      ],
+      [
+        7,
+        "Dimanche"
+      ]
+    ],
+    "mois": [
+      [
+        1,
+        "Janvier"
+      ],
+      [
+        2,
+        "Février"
+      ],
+      [
+        3,
+        "Mars"
+      ],
+      [
+        4,
+        "Avril"
+      ],
+      [
+        5,
+        "Mai"
+      ],
+      [
+        6,
+        "Juin"
+      ],
+      [
+        7,
+        "Juillet"
+      ],
+      [
+        8,
+        "Août"
+      ],
+      [
+        9,
+        "Septembre"
+      ],
+      [
+        10,
+        "Octobre"
+      ],
+      [
+        11,
+        "Novembre"
+      ],
+      [
+        12,
+        "Décembre"
+      ]
+    ],
+    "speed_limit": [
+      [
+        20,
+        "20 mph"
+      ],
+      [
+        30,
+        "30 mph"
+      ],
+      [
+        40,
+        "40 mph"
+      ],
+      [
+        50,
+        "50 mph"
+      ],
+      [
+        60,
+        "60 mph"
+      ],
+      [
+        70,
+        "70 mph"
+      ]
+    ]
+  },
+  "defaults": {
+    "speed_limit": 30.0,
+    "urban_rural_code": 1.0,
+    "road_type_code": 6.0,
+    "junction_detail_code": 0.0,
+    "first_road_class_code": 4.0,
+    "light_conditions_code": 1.0,
+    "weather_conditions_code": 1.0,
+    "road_surface_conditions_code": 1.0,
+    "est_nuit": 0.0,
+    "est_heure_pointe": 0.0,
+    "est_weekend": 0.0,
+    "mois": 7.0,
+    "jour_semaine": 4.0,
+    "heure_key": 15.0,
+    "number_of_vehicles": 2.0,
+    "nb_motos": 0.0,
+    "nb_velos": 0.0,
+    "nb_poids_lourds": 0.0,
+    "nb_bus": 0.0,
+    "nb_voitures": 1.0,
+    "age_vehicule_moyen": 8.98,
+    "nb_jeunes_conducteurs": 0.0,
+    "nb_conducteurs_seniors": 0.0,
+    "age_conducteur_min": 34.0,
+    "age_conducteur_max": 46.63,
+    "nb_pietons": 0.0,
+    "nb_enfants_victimes": 0.0,
+    "nb_seniors_victimes": 0.0,
+    "age_victime_moyen": 36.0
+  },
+  "metrics": {
+    "auc": 0.6975,
+    "brier": 0.1687,
+    "threshold": 0.265,
+    "recall_fatal": 0.8073,
+    "recall_grave": 0.5856,
+    "precision_grave": 0.3872,
+    "alert_rate": 0.3756,
+    "n_train": 60554,
+    "n_valid": 20185,
+    "n_test": 20185,
+    "n_fatal_test": 301,
+    "rounds": 312
+  },
+  "importance": [
+    [
+      "nb_voitures",
+      9.88
+    ],
+    [
+      "age_victime_moyen",
+      9.62
+    ],
+    [
+      "nb_motos",
+      7.28
+    ],
+    [
+      "age_conducteur_max",
+      7.11
+    ],
+    [
+      "number_of_vehicles",
+      6.55
+    ],
+    [
+      "speed_limit",
+      6.53
+    ],
+    [
+      "road_type_code",
+      6.2
+    ],
+    [
+      "age_conducteur_min",
+      5.68
+    ],
+    [
+      "nb_pietons",
+      5.31
+    ],
+    [
+      "heure_key",
+      4.47
+    ],
+    [
+      "age_vehicule_moyen",
+      4.01
+    ],
+    [
+      "nb_seniors_victimes",
+      3.26
+    ],
+    [
+      "urban_rural_code",
+      2.87
+    ],
+    [
+      "nb_velos",
+      2.4
+    ],
+    [
+      "light_conditions_code",
+      2.32
+    ],
+    [
+      "mois",
+      2.29
+    ],
+    [
+      "junction_detail_code",
+      2.21
+    ],
+    [
+      "weather_conditions_code",
+      2.04
+    ],
+    [
+      "first_road_class_code",
+      1.9
+    ],
+    [
+      "road_surface_conditions_code",
+      1.66
+    ],
+    [
+      "jour_semaine",
+      1.57
+    ],
+    [
+      "nb_enfants_victimes",
+      1.26
+    ],
+    [
+      "est_nuit",
+      1.1
+    ],
+    [
+      "est_weekend",
+      0.59
+    ],
+    [
+      "est_heure_pointe",
+      0.51
+    ],
+    [
+      "nb_poids_lourds",
+      0.48
+    ],
+    [
+      "nb_jeunes_conducteurs",
+      0.45
+    ],
+    [
+      "nb_bus",
+      0.3
+    ],
+    [
+      "nb_conducteurs_seniors",
+      0.14
+    ]
+  ],
+  "params": {
+    "objective": "binary:logistic",
+    "eval_metric": "auc",
+    "max_depth": 5,
+    "eta": 0.05,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "min_child_weight": 5,
+    "seed": 42,
+    "nthread": -1
+  }
+}

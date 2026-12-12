@@ -1,0 +1,46 @@
+{% extends "bi/base.html" %}
+{% block title %}Axe 4 · Prédiction{% endblock %}
+{% block main_class %}content wide{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="kicker">Axe 4 · Machine Learning · Random Forest</p>
+  <h1>Ces conditions rendent-elles la collision plus grave ?</h1>
+  <p class="lead">Décrivez la lumière, la météo, la route et l'intersection : le modèle de l'Axe 4 donne un score de
+     gravité à partir des 17 indicateurs de conditions et d'infrastructure et de la limitation de vitesse.</p>
+</section>
+{% if unavailable %}
+  <p class="notice">Le modèle de l'Axe 4 n'est pas disponible. Lancez <code>python ml/train_team_models.py axe4</code>.</p>
+{% else %}
+<div class="ml-layout">
+  {% include "bi/_ml_form.html" %}
+  <aside class="ml-side">
+    {% if result %}
+      {% include "bi/_score_result.html" with grave_label="Conditions à risque : classée GRAVE" light_label="Classée LÉGÈRE" %}
+      <section class="panel">
+        <h2>Conditions présentes</h2>
+        {% for label, risky in result.active %}
+          <span class="chip{% if risky %} risky{% endif %}">{{ label }}</span>
+        {% empty %}<p class="muted">Aucune condition particulière.</p>{% endfor %}
+        <p class="muted small">En rouge : conditions qui augmentent significativement le risque de collision grave
+           (risque relatif ou odds ratio ajusté &gt; 1 dans le notebook).</p>
+      </section>
+    {% endif %}
+    <section class="panel">
+      <h2>Comment lire le score</h2>
+      <p>Le modèle a été entraîné sur des données <strong>équilibrées</strong> (autant de graves que de légères) :
+         au-dessus de 0,5, les conditions ressemblent plus à celles des collisions graves. En réalité,
+         {% widthratio metrics.base_rate_real 1 100 %} % des collisions sont graves.</p>
+      <p>Les conditions seules prédisent mal la gravité d'une collision donnée (AUC ≈ 0,58) : le score sert à
+         <strong>comparer des contextes</strong>, par exemple une nuit sans éclairage à 60 mph contre une rue urbaine de jour.</p>
+    </section>
+    <section class="panel">
+      <h2>À propos du modèle</h2>
+      {% include "bi/_team_metrics.html" %}
+      <p class="muted small">Random Forest (300 arbres, min_samples_leaf = 20), undersampling, test sur
+         {{ metrics.n_test }} collisions équilibrées. Réentraîné pour le site avec la préparation et les réglages du notebook
+         de l'Axe 4 (<code>ml/train_team_models.py</code>). <a href="{% url 'bi:axis' axis.slug %}">Voir les résultats de l'axe</a>.</p>
+    </section>
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

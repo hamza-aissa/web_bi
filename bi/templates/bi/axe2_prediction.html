@@ -1,0 +1,97 @@
+{% extends "bi/base.html" %}
+{% block title %}Axe 2 · Prédiction{% endblock %}
+{% block main_class %}content wide{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="kicker">Axe 2 · Machine Learning · XGBoost</p>
+  <h1>Quelles zones seront à risque au prochain semestre ?</h1>
+  <p class="lead">Le modèle de scoring de l'Axe 2 a appris, sur les cellules de 1 km, à prévoir à partir d'un semestre
+     de collisions si une zone sera « à risque » au semestre suivant. Appliqué au 2e semestre 2024, il annonce les zones
+     à surveiller début 2025. Choisissez un lieu pour voir les zones autour.</p>
+</section>
+{% if unavailable %}
+  <p class="notice">Les prédictions de l'Axe 2 ne sont pas disponibles. Lancez <code>python ml/train_team_models.py axe2</code>.</p>
+{% else %}
+<div class="ml-layout">
+  <div>
+    <form method="get" class="ml-form" novalidate>
+      {% if form.non_field_errors %}<div class="notice">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+      <fieldset>
+        <legend>Lieu</legend>
+        <div class="fields">
+          {% for field in form %}
+            <label class="field{% if field.errors %} has-error{% endif %}">
+              <span>{{ field.label }}</span>{{ field }}
+              {% for e in field.errors %}<small class="error">{{ e }}</small>{% endfor %}
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <div class="actions">
+        <button type="submit">Prédire les zones à risque</button>
+        <a href="{% url 'bi:axis_prediction' axis.slug %}">Réinitialiser</a>
+      </div>
+    </form>
+
+    {% if result %}
+      <section class="result {% if result.n_risk %}alert{% else %}calm{% endif %}" aria-live="polite">
+        <p class="kicker">Dans un rayon de {{ result.radius }} km</p>
+        <p class="proba">{{ result.n_risk }} / {{ result.n }}</p>
+        <p class="proba-label">zones de 1 km prédites « à risque » au prochain semestre</p>
+      </section>
+      <div class="table-wrap">
+        <table class="data">
+          <caption>Zones les plus risquées autour de ce lieu (au plus 15)</caption>
+          <thead><tr><th scope="col">Zone (km E_N)</th><th scope="col">Distance</th><th scope="col">Probabilité</th>
+            <th scope="col">Prédiction</th><th scope="col">Niveau 2024</th><th scope="col">Collisions S2</th>
+            <th scope="col">Graves S2</th><th scope="col">Position</th></tr></thead>
+          <tbody>
+            {% for z in result.zones %}
+              <tr{% if z.a_risque %} class="risk"{% endif %}>
+                <th scope="row">{{ z.grid }}</th><td>{{ z.distance_km|stringformat:".1f" }} km</td>
+                <td><span class="bar-cell"><span style="width: {{ z.percent }}%"></span></span>{{ z.percent }} %</td>
+                <td>{% if z.a_risque %}<strong>À risque</strong>{% else %}—{% endif %}</td>
+                <td>{{ z.niveau }}</td><td>{{ z.n_coll }}</td><td>{{ z.n_ksi }}</td>
+                <td><a href="https://www.openstreetmap.org/?mlat={{ z.lat|stringformat:'.4f' }}&amp;mlon={{ z.lon|stringformat:'.4f' }}#map=15/{{ z.lat|stringformat:'.4f' }}/{{ z.lon|stringformat:'.4f' }}" target="_blank" rel="noopener">carte ↗</a></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="8">Aucune zone avec une collision au 2e semestre 2024 dans ce rayon.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </div>
+
+  <aside class="ml-side">
+    <section class="panel">
+      <h2>Comment lire la prédiction</h2>
+      <p>Une zone est « à risque » si son <strong>indice de risque</strong> (légère 1, grave 3, mortelle 5) fait partie des
+         20 % les plus élevés au semestre suivant. Elle est prédite à risque quand sa probabilité dépasse
+         le seuil de {% widthratio metrics.threshold 1 100 %} % (choisi pour le meilleur F1).</p>
+      <p>{{ summary.a_risque }} des {{ summary.n }} zones ayant eu une collision au 2e semestre 2024 sont prédites à risque.</p>
+    </section>
+    <section class="panel">
+      <h2>Les 10 zones les plus probables</h2>
+      {% for z in top %}
+        <div class="factor imp"><span class="f-label">{{ z.grid }} <em>{{ z.autorite }}</em></span>
+          <span class="f-bar"><span style="width: {{ z.percent }}%"></span></span>
+          <span class="f-val">{{ z.percent }} %</span></div>
+      {% endfor %}
+    </section>
+    <section class="panel">
+      <h2>À propos du modèle</h2>
+      <dl class="metrics">
+        <div><dt>ROC-AUC (test)</dt><dd>{{ metrics.roc_auc|floatformat:3 }}</dd></div>
+        <div><dt>PR-AUC (réf. {{ metrics.base_rate|floatformat:2 }})</dt><dd>{{ metrics.pr_auc|floatformat:3 }}</dd></div>
+        <div><dt>Zones à risque détectées</dt><dd>{% widthratio metrics.recall 1 100 %} %</dd></div>
+        <div><dt>Précision</dt><dd>{% widthratio metrics.precision 1 100 %} %</dd></div>
+      </dl>
+      <p class="muted small">XGBoost avec oversampling, 16 variables par zone (volume, gravité, vulnérables, nuit, urbain,
+         intersections, vitesse, position), test sur {{ metrics.n_test }} zones. Réentraîné pour le site d'après le notebook
+         de l'Axe 2 (<code>ml/train_team_models.py</code>). <a href="{% url 'bi:axis' axis.slug %}">Voir les résultats de l'axe</a>.</p>
+    </section>
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

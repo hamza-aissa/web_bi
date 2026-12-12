@@ -1,0 +1,100 @@
+{% extends "bi/base.html" %}
+{% block title %}Prédiction{% endblock %}
+{% block main_class %}content wide{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="kicker">Machine Learning · XGBoost</p>
+  <h1>Cette collision risque-t-elle d'être grave ?</h1>
+  <p class="lead">Décrivez les circonstances d'une collision : le modèle entraîné sur les collisions de 2024 estime la
+     probabilité qu'elle soit grave ou mortelle et explique ce qui fait monter ou baisser le risque.</p>
+</section>
+
+{% if unavailable %}
+  <p class="notice">Le modèle n'est pas disponible. Lancez <code>python ml/train_model.py</code> puis rechargez la page.</p>
+{% else %}
+<div class="ml-layout">
+  <form method="post" class="ml-form" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="notice">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    {% for title, fields in form.groups %}
+      <fieldset>
+        <legend>{{ title }}</legend>
+        <div class="fields">
+          {% for field in fields %}
+            <label class="field{% if field.errors %} has-error{% endif %}">
+              <span>{{ field.label }}</span>
+              {{ field }}
+              {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+              {% for e in field.errors %}<small class="error">{{ e }}</small>{% endfor %}
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+    {% endfor %}
+    <div class="actions">
+      <button type="submit">Estimer le risque</button>
+      <a href="{% url 'bi:prediction' %}">Réinitialiser</a>
+    </div>
+  </form>
+
+  <aside class="ml-side">
+    {% if result %}
+      <section class="result {% if result.alert %}alert{% else %}calm{% endif %}" aria-live="polite">
+        <p class="kicker">{% if result.alert %}Alerte : collision probablement grave{% else %}Risque sous le seuil d'alerte{% endif %}</p>
+        <p class="proba">{% widthratio result.probability 1 100 %} %</p>
+        <p class="proba-label">de probabilité d'être grave ou mortelle</p>
+        <div class="gauge" role="img" aria-label="Probabilité {% widthratio result.probability 1 100 %} %, moyenne {% widthratio result.base_rate 1 100 %} %, seuil {% widthratio result.threshold 1 100 %} %">
+          <div class="gauge-fill" style="width: {% widthratio result.probability 1 100 %}%"></div>
+          <div class="gauge-mark avg" style="left: {% widthratio result.base_rate 1 100 %}%" title="Moyenne nationale"></div>
+          <div class="gauge-mark thr" style="left: {% widthratio result.threshold 1 100 %}%" title="Seuil d'alerte"></div>
+        </div>
+        <p class="legend"><span class="dot avg"></span>moyenne {% widthratio result.base_rate 1 100 %} %
+           <span class="dot thr"></span>seuil d'alerte {% widthratio result.threshold 1 100 %} %</p>
+        <p class="ratio">Soit <strong>{{ result.ratio|floatformat:2 }}x</strong> le risque moyen d'une collision.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Ce qui fait monter le risque</h2>
+        {% for f in result.raising %}
+          <div class="factor up"><span class="f-label">{{ f.label }} <em>{{ f.value }}</em></span>
+            <span class="f-bar"><span style="width: {{ f.width|stringformat:".1f" }}%"></span></span></div>
+        {% empty %}<p class="muted">Aucun facteur aggravant notable.</p>{% endfor %}
+        <h2>Ce qui le fait baisser</h2>
+        {% for f in result.lowering %}
+          <div class="factor down"><span class="f-label">{{ f.label }} <em>{{ f.value }}</em></span>
+            <span class="f-bar"><span style="width: {{ f.width|stringformat:".1f" }}%"></span></span></div>
+        {% empty %}<p class="muted">Aucun facteur protecteur notable.</p>{% endfor %}
+        <p class="muted small">Contributions SHAP du modèle pour cette collision (longueur relative).</p>
+      </section>
+    {% else %}
+      <section class="panel">
+        <h2>Comment lire le résultat</h2>
+        <p>Le modèle donne une <strong>probabilité</strong> entre 0 et 100 %. En moyenne, {% widthratio card.meta.base_rate_grave 1 100 %} %
+           des collisions sont graves ou mortelles.</p>
+        <p>Au-dessus du <strong>seuil d'alerte de {% widthratio card.metrics.threshold 1 100 %} %</strong>, la collision est signalée :
+           ce seuil permet de repérer {% widthratio card.metrics.recall_fatal 1 100 %} % des collisions mortelles (objectif 80 %).</p>
+      </section>
+    {% endif %}
+
+    <section class="panel">
+      <h2>À propos du modèle</h2>
+      <dl class="metrics">
+        <div><dt>AUC (test)</dt><dd>{{ card.metrics.auc|floatformat:3 }}</dd></div>
+        <div><dt>Mortelles détectées</dt><dd>{% widthratio card.metrics.recall_fatal 1 100 %} %</dd></div>
+        <div><dt>Graves détectées</dt><dd>{% widthratio card.metrics.recall_grave 1 100 %} %</dd></div>
+        <div><dt>Précision des alertes</dt><dd>{% widthratio card.metrics.precision_grave 1 100 %} %</dd></div>
+      </dl>
+      <h3>Variables les plus utilisées</h3>
+      {% for f in card.importance %}
+        <div class="factor imp"><span class="f-label">{{ f.label }}</span>
+          <span class="f-bar"><span style="width: {{ f.width|stringformat:".1f" }}%"></span></span>
+          <span class="f-val">{{ f.share|floatformat:1 }} %</span></div>
+      {% endfor %}
+      <p class="muted small">Entraîné le {{ card.meta.trained_on }} sur {{ card.meta.n_collisions }} collisions
+        (mart_ml_collision), test sur {{ card.metrics.n_test }} collisions dont {{ card.metrics.n_fatal_test }} mortelles.
+        Variables à fuite exclues : nombre de victimes, présence de la police.</p>
+    </section>
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

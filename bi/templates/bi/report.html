@@ -1,0 +1,25 @@
+{% extends "bi/base.html" %}
+{% block title %}{{ page.title }}{% endblock %}
+{% block main_class %}report{% endblock %}
+{% block content %}
+<div class="report-bar">
+  <h1><span class="num">{{ page.number }} / {{ pages|length }}</span>{{ page.title }}</h1>
+  <div class="report-nav">
+    {% if previous %}<a href="{% url 'bi:page' previous.slug %}">← {{ previous.title }}</a>{% endif %}
+    {% if next %}<a href="{% url 'bi:page' next.slug %}">{{ next.title }} →</a>{% endif %}
+    {% if service_url %}<a class="button" href="{{ service_url }}" target="_blank" rel="noopener">Ouvrir dans Power BI ↗</a>{% endif %}
+  </div>
+</div>
+<nav class="report-tabs" aria-label="Pages du rapport">
+  {% for p in pages %}
+    <a href="{% url 'bi:page' p.slug %}" class="{% if p.slug == page.slug %}active{% endif %}"><span class="num">{{ p.number }}</span>{{ p.title }}</a>
+  {% endfor %}
+</nav>
+<div class="frame">
+  <iframe title="Rapport Power BI : {{ page.title }}" src="{{ iframe_src }}" allowfullscreen loading="lazy"></iframe>
+</div>
+{% include "bi/_signin_help.html" %}
+{% if page.number == pages|length %}
+  <p class="hint">Les visuels Python sont calculés par le service Power BI (licence Pro ou Premium nécessaire).</p>
+{% endif %}
+{% endblock %}

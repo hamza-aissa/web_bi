@@ -1,0 +1,54 @@
+{% extends "bi/base.html" %}
+{% load static %}
+{% block title %}Axe 3 · Prévision enregistrée{% endblock %}
+{% block main_class %}content wide{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="kicker">Axe 3 · Machine Learning · Résultats du notebook</p>
+  <h1>Prévision de demande et planification des ressources</h1>
+  <p class="lead">Prévision enregistrée pour le <strong>1er janvier 2026</strong>, après entraînement sur
+    l'historique disponible jusqu'au 31 décembre 2025 : <strong>228,7 collisions attendues</strong>
+    sur les 24 heures, à l'échelle de la Grande-Bretagne.</p>
+</section>
+<p class="notice">Ces résultats proviennent de l'exécution sauvegardée du notebook. Ils présentent la journée
+  suivant la fin du dataset ; ils ne constituent pas une prévision actualisée pour demain.</p>
+<div class="kpis">
+  <div><strong>228,7</strong><span>collisions attendues dans la journée</span></div>
+  <div><strong>2</strong><span>heures classées à forte demande : 13 h et 16 h</span></div>
+  <div><strong>43,05 %</strong><span>de la demande prévue entre 12 h et 18 h</span></div>
+</div>
+<p class="prose">Gradient Boosting estime les volumes horaires ; Random Forest classe indépendamment la demande.
+  Une heure peut donc être classée élevée avec moins de 17 collisions prévues, ou normale avec plus de 17.
+  Les volumes décimaux sont des nombres attendus, et non des observations.</p>
+<div class="figures">
+  <figure>
+    <a href="{% static 'bi/team/axe3/prevision_24h.png' %}" target="_blank" rel="noopener">
+      <img src="{% static 'bi/team/axe3/prevision_24h.png' %}" alt="Prévisions horaires du 1er janvier 2026 ; orange : demande classée élevée">
+    </a>
+    <figcaption>Les 24 heures prévues ; orange : demande classée élevée par Random Forest.</figcaption>
+  </figure>
+</div>
+{% for t in tables %}
+  <div class="table-wrap">
+    <table class="data">
+      <caption>{{ t.caption }}</caption>
+      <thead><tr>{% for h in t.headers %}<th scope="col">{{ h }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in t.rows %}
+          <tr{% if forloop.counter0 == t.best %} class="best"{% endif %}>
+            {% for c in row %}{% if forloop.first %}<th scope="row">{{ c }}</th>{% else %}<td>{{ c }}</td>{% endif %}{% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if t.note %}<p class="muted small">{{ t.note }}</p>{% endif %}
+  </div>
+{% endfor %}
+<p class="prose">La priorité est renforcée dès qu'un créneau contient une heure classée élevée. Les parts de demande
+  proposent une répartition temporelle de capacité flexible. Le choix des effectifs doit aussi tenir compte
+  des capacités locales, des durées d'intervention, de la géographie et d'un minimum permanent de service.</p>
+<nav class="pager" aria-label="Résultats de l'axe 3">
+  <a href="{% url 'bi:axis_step' axis.slug 8 %}">← Planification des ressources</a>
+  <a class="button" href="{% url 'bi:axis' axis.slug %}">Vue d'ensemble</a>
+</nav>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "bi/base.html" %}
+{% load static %}
+{% block title %}Axe {{ axis.number }} · {{ section.short }}{% endblock %}
+{% block main_class %}content wide{% endblock %}
+{% block content %}
+<div class="step-head">
+  <p class="kicker">Axe {{ axis.number }} · étape {{ step }} / {{ axis.sections|length }}</p>
+  <h1>{{ section.title }}</h1>
+</div>
+{% for t in section.text %}<p class="prose">{{ t }}</p>{% endfor %}
+{% for t in section.tables %}
+  <div class="table-wrap">
+    <table class="data">
+      <caption>{{ t.caption }}</caption>
+      <thead><tr>{% for h in t.headers %}<th scope="col">{{ h }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in t.rows %}
+          <tr{% if forloop.counter0 == t.best %} class="best"{% endif %}>
+            {% for c in row %}{% if forloop.first %}<th scope="row">{{ c }}</th>{% else %}<td>{{ c }}</td>{% endif %}{% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if t.note %}<p class="muted small">{{ t.note }}</p>{% endif %}
+  </div>
+{% endfor %}
+{% if section.figures %}
+  <div class="figures">
+    {% for f in section.figures %}
+      <figure>
+        <a href="{% static 'bi/team/'|add:f.file %}" target="_blank" rel="noopener">
+          <img src="{% static 'bi/team/'|add:f.file %}" alt="{{ f.caption }}" loading="lazy">
+        </a>
+        <figcaption>{{ f.caption }}</figcaption>
+      </figure>
+    {% endfor %}
+  </div>
+{% endif %}
+<nav class="pager" aria-label="Étapes">
+  {% if previous %}<a href="{% url 'bi:axis_step' axis.slug previous %}">← Étape {{ previous }}</a>{% else %}<a href="{% url 'bi:axis' axis.slug %}">← Vue d'ensemble</a>{% endif %}
+  {% if next %}<a class="button" href="{% url 'bi:axis_step' axis.slug next %}">Étape {{ next }} →</a>
+  {% else %}<a class="button red" href="{% url 'bi:axis_prediction' axis.slug %}">Prédiction (ML) →</a>{% endif %}
+</nav>
+{% endblock %}

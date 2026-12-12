@@ -1,0 +1,23 @@
+<form method="post" class="ml-form" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="notice">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  {% for title, fields in form.groups %}
+    <fieldset>
+      <legend>{{ title }}</legend>
+      <div class="fields">
+        {% for field in fields %}
+          <label class="field{% if field.errors %} has-error{% endif %}">
+            <span>{{ field.label }}</span>
+            {{ field }}
+            {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+            {% for e in field.errors %}<small class="error">{{ e }}</small>{% endfor %}
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+  {% endfor %}
+  <div class="actions">
+    <button type="submit">{{ submit_label|default:"Calculer le score" }}</button>
+    <a href="{% url 'bi:axis_prediction' axis.slug %}">Réinitialiser</a>
+  </div>
+</form>

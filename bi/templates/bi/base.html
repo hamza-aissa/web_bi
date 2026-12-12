@@ -1,0 +1,46 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Sécurité routière{% endblock %} · Road Safety</title>
+  <link rel="stylesheet" href="{% static 'bi/style.css' %}?v={{ asset_version }}">
+</head>
+<body>
+  {% with url_name=request.resolver_match.url_name %}
+  <header class="topbar">
+    <a class="brand" href="{% url 'bi:home' %}">
+      <span class="kicker">Projet Road Safety · STATS19 2024</span>
+      <span class="brand-name">Sécurité routière en Grande-Bretagne</span>
+    </a>
+    <nav class="pages" aria-label="Axes du projet">
+      <a href="{% url 'bi:home' %}" class="{% if url_name == 'home' %}active{% endif %}">Accueil</a>
+      {% for a in axes %}
+        <a href="{% url 'bi:axis' a.slug %}" class="{% if axis and axis.slug == a.slug %}active{% endif %}">
+          <span class="num">{{ a.number }}</span>{{ a.short }}
+        </a>
+      {% endfor %}
+    </nav>
+  </header>
+  {% if axis %}
+  <nav class="subnav" aria-label="Axe {{ axis.number }}">
+    <span class="subnav-title">Axe {{ axis.number }} · {{ axis.title }}</span>
+    <a href="{% url 'bi:axis' axis.slug %}" class="{% if url_name == 'axis' %}active{% endif %}">Vue d'ensemble</a>
+    {% for s in axis.sections %}
+      <a href="{% url 'bi:axis_step' axis.slug forloop.counter %}" class="{% if step == forloop.counter %}active{% endif %}">
+        <span class="num">{{ forloop.counter }}</span>{{ s.short }}
+      </a>
+    {% endfor %}
+    {% if axis_has_report %}
+      <a href="{% url 'bi:axis_report' axis.slug %}" class="pbi-link{% if url_name == 'axis_report' or url_name == 'axis_report_page' or url_name == 'page' %} active{% endif %}">Power BI</a>
+    {% endif %}
+    <a href="{% url 'bi:axis_prediction' axis.slug %}" class="ml-link{% if url_name == 'axis_prediction' or url_name == 'prediction' %} active{% endif %}">Prédiction (ML)</a>
+  </nav>
+  {% endif %}
+  {% endwith %}
+  <main class="{% block main_class %}content{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">Données : Department for Transport, STATS19 2024 · Projet de groupe, entrepôt de données project_road_safety</footer>
+</body>
+</html>
